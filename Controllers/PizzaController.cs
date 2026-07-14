@@ -1,9 +1,12 @@
 using WebApplication1.Models;
+using Microsoft.AspNetCore.Authorization;
 using WebApplication1.Services;
 using Microsoft.AspNetCore.Mvc;
 using WebApplication1.DTOs;
 
 namespace WebApplication1.Controllers;
+
+[Authorize]
 [ApiController]
 [Route("[controller]")]
 public class PizzaController : ControllerBase
