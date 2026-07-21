@@ -4,11 +4,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.IdentityModel.Tokens.Jwt;
-
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 
 namespace WebApplication1.Controllers
 {
+   
     [Route("api/[controller]")]
     [ApiController]
     public class ContaController : ControllerBase
@@ -18,7 +20,8 @@ namespace WebApplication1.Controllers
         {
             if (login.Login == "admin" && login.Password =="admin")
             {
-                return Ok(new { token= "zpto"});
+                var token = GerarTokenJWT();
+                return Ok(new { token});
             }
 
             return BadRequest(new { mensagem = "Credencias invalidas. Por favor, verifique seu nome de usuario e senha"});
@@ -30,12 +33,17 @@ namespace WebApplication1.Controllers
             var chave = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Chavesecreta));
             var credencial = new SigningCredentials(chave, SecurityAlgorithms.HmacSha256);
             
+            var claims = new[]
+            {
+                new Claim("login", "admin"),
+                new Claim("nome", "Administrador do sistema")
+            };
 
             var token = new JwtSecurityToken(
                 issuer:"Api_Pizza",
                 audience:"Your_Application",
-                claims: null,
-                expires: DateTime.Now.AddHours(1),
+                claims: claims,
+                expires: DateTime.Now.AddMinutes(30),
                 signingCredentials: credencial
 
             );

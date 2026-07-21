@@ -1,4 +1,5 @@
 using WebApplication1.Models;
+
 using Microsoft.AspNetCore.Authorization;
 using WebApplication1.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -14,6 +15,7 @@ public class PizzaController : ControllerBase
     public PizzaController()
     {
     }
+    [AllowAnonymous]
     [HttpGet]
 
     public ActionResult<List<Pizza>> GetAll() =>
@@ -53,8 +55,12 @@ public class PizzaController : ControllerBase
     public ActionResult<Pizza> Delete(int id)
     {
         var pizza = PizzaService.Get(id);
+
         if (pizza is null)
-        return NotFound();
+            return NotFound();
+        PizzaService.Delete(id);
+
+        
 
         PizzaService.Delete(id);
         return NoContent();

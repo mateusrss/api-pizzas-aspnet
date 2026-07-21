@@ -2,6 +2,7 @@ using WebApplication1.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 // Adiciona suporte a Controllers
@@ -13,7 +14,27 @@ builder.Services.AddScoped<PizzaService>();
 builder.Services.AddEndpointsApiExplorer();
 
 // gera a documentacao da API
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Informe o token JWT."
+    });
+
+    options.AddSecurityRequirement(document =>
+        new OpenApiSecurityRequirement
+        {
+            {
+                new OpenApiSecuritySchemeReference("Bearer", document),
+                new List<string>()
+            }
+        });
+});
 
 // criando o Jwt 
 builder.Services.AddAuthentication(options =>
@@ -34,6 +55,8 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+builder.Services.AddAuthorization();
+
 // constroi a aplicacao
 var app = builder.Build();
 
@@ -41,9 +64,11 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
 
+
 app.UseAuthentication();
 app.UseAuthorization();
 // Mapeia todos os controllers, sem ela iria ignorar os controllers
 app.MapControllers();
 
 app.Run();
+
